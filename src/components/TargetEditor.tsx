@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { useStore } from '../store/store';
 import { KIND_LABEL, exerciseKind, profileFor, targetForExercise } from '../core/progress/ranges';
 import { weightIncrement } from '../core/progress/increment';
 import { fmtNum, fromDisplayWeight, toDisplayWeight } from '../lib/format';
 import type { Exercise, ExerciseTarget } from '../types';
+import { NumField } from './NumField';
 import { t } from '../i18n';
 
 /**
@@ -81,28 +81,5 @@ export function TargetEditor({ ex }: { ex: Exercise }) {
         </button>
       )}
     </div>
-  );
-}
-
-function NumField({ label, value, min, on }: { label: string; value: number; min: number; on: (v: number) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <label className="stack" style={{ gap: 4, flex: 1 }}>
-      <span className="tiny muted">{label}</span>
-      <input
-        type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        value={draft ?? String(value)}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          const raw = e.target.value.replace(/[^0-9]/g, '');
-          setDraft(raw);
-          const v = Number(raw);
-          if (raw !== '' && Number.isFinite(v) && v >= min) on(v);
-        }}
-        onBlur={() => setDraft(null)}
-      />
-    </label>
   );
 }
