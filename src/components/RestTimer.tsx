@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Timer } from 'lucide-react';
 import { useStore } from '../store/store';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -7,7 +7,48 @@ import { fmtClock } from '../lib/format';
 import { useNow } from './ui';
 import { t } from '../i18n';
 
+/**
+ * iOS can leave a fixed element away from the bottom after the keyboard or the in-app pad closes: the layout viewport
+ * keeps a stale size while the visible area is back to full. This returns how many pixels the bottom edge of what you
+ * see is below (positive) or above (negative) the bottom edge fixed elements are laid out against, so the bar can be
+ * moved back. It is 0 when the two agree, which is the normal case.
+ */
+function useViewportShift(): number {
+  const [shift, setShift] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = () => {
+      const s = Math.round(vv.offsetTop + vv.height - window.innerHeight);
+      setShift(Math.abs(s) < 2 ? 0 : s);
+    };
+    sync();
+    const again = () => {
+      sync();
+      // The browser settles a moment after the keyboard closes.
+      setTimeout(sync, 150);
+      setTimeout(sync, 600);
+    };
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    window.addEventListener('focusout', again);
+    window.addEventListener('pageshow', again);
+    window.addEventListener('orientationchange', again);
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      vv.removeEventListener('resize', sync);
+      vv.removeEventListener('scroll', sync);
+      window.removeEventListener('focusout', again);
+      window.removeEventListener('pageshow', again);
+      window.removeEventListener('orientationchange', again);
+      document.removeEventListener('visibilitychange', again);
+    };
+  }, []);
+  return shift;
+}
+
 export function RestTimerBar({ aboveNav }: { aboveNav: boolean }) {
+  const shift = useViewportShift();
   const rest = useStore((s) => s.rest);
   const settings = useStore((s) => s.settings);
   const adjust = useStore((s) => s.adjustRest);
@@ -37,7 +78,7 @@ export function RestTimerBar({ aboveNav }: { aboveNav: boolean }) {
     <div
       className={`rest ${left <= 5 ? 'ending' : ''}`}
       onClick={() => pathname !== '/workout' && navigate('/workout')}
-      style={aboveNav ? { bottom: 'calc(var(--nav-h) + var(--safe-b) + 8px)', cursor: 'pointer' } : undefined}
+      style={{ ...(aboveNav ? { bottom: 'calc(var(--nav-h) + var(--safe-b) + 8px)', cursor: 'pointer' } : {}), ...(shift ? { transform: `translateY(${shift}px)` } : {}) }}
     >
       <div className="bar" style={{ width: `${pct * 100}%` }} />
       <div className="content">
