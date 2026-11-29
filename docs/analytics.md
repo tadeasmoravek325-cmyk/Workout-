@@ -131,10 +131,5 @@ Bodyweight-only, duration and assisted exercises have their own simple rules (on
 - **Progress panel** (`lib/overload.ts`, `components/OverloadPanel.tsx`): state from the trend, change as kilograms or reps, a chart of the best set with separate lines for sessions done first and after other work, and the best set of the last sessions.
 - Not implemented yet: weekly and monthly reports, an AI explanation layer.
 
-## Weekly calories (`core/calories.ts`, More → Calories)
-Calories eaten are entered by hand per day (the app has no food database and a web app cannot read Apple Health). Settings: a **rest-day goal** and a **workout-day bonus**. The goal of a day is the rest-day goal, plus the bonus if the day has a workout with at least one finished set (the workout in progress counts), plus any **extra activity** calories you add to that day. The goal of the week is the sum of its seven day goals, so a week with more training has a higher target.
-
-The comparison is between like days: the calories of the logged days against the goals of those same days ("logged days are N over/under their goal"). The week's remaining goal is the goal of the logged days plus the days still to come, minus what was eaten, spread over today (if empty) and the days after it. Past days with nothing logged are not counted and the page says how many. Weeks run Monday to Sunday in local time, and you can go back to earlier weeks. The data is stored in the settings (`settings.calories`), so it is included in backups and sync.
-
 ## Sources and caution
 The ranges and rules above follow common coaching practice (double progression, RPE/RIR autoregulation, weekly set ranges). The specific studies mentioned in discussion were summarised from abstracts and are not cited here; check a source before relying on any number as a rule. No study is a universal rule.

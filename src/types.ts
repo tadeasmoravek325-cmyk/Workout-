@@ -176,23 +176,6 @@ export interface ExerciseTarget {
   focus?: Focus;
 }
 
-/** What was eaten on one day, and any extra activity that raises that day's goal. */
-export interface DayCalories {
-  /** Calories eaten, entered by hand. Missing means not logged. */
-  eaten?: number;
-  /** Extra calories added to this day's goal for activity other than a logged workout (a long walk, a run). */
-  extra?: number;
-}
-
-export interface CalorieSettings {
-  /** Daily goal on a rest day, kcal. */
-  goal?: number;
-  /** Added to the goal on days with a finished workout, kcal. */
-  workoutBonus?: number;
-  /** By local date, YYYY-MM-DD. */
-  log?: Record<string, DayCalories>;
-}
-
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 export type Sex = 'm' | 'f';
 
@@ -208,8 +191,6 @@ export interface Settings {
   trainingFocus?: Focus;
   /** Cutting, maintaining or bulking. Optional; treated as maintaining. */
   phase?: Phase;
-  /** Weekly calorie tracking: daily goal, workout bonus and the log. */
-  calories?: CalorieSettings;
   /** Progression targets by exercise id. Missing entries use defaults for the training focus. */
   exerciseTargets?: Record<string, ExerciseTarget>;
   experience: Experience;
