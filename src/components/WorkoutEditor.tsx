@@ -30,6 +30,7 @@ import { BODY_PART_COLORS, BODY_PART_LABELS, EQUIPMENT_LABELS, youtubeSearchUrl 
 import { defaultFocus } from '../core/progress/engine';
 import { targetForExercise } from '../core/progress/ranges';
 import { repStatus, reviewSets } from '../core/progress/live';
+import { currentExerciseId } from '../core/current';
 import { t, tn } from '../i18n';
 
 type Mutate = (fn: (w: Workout) => void) => void;
@@ -141,6 +142,18 @@ export function WorkoutEditor({
         w.exercises.push(we);
       }
     });
+
+  // Opening a running workout lands on the exercise you are on, not at the top.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!live || opened.current || !workout.exercises.length) return;
+    opened.current = true;
+    const id = currentExerciseId(workout);
+    if (!id || workout.exercises[0].id === id) return;
+    const go = () => document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ block: 'start' });
+    // After the cards have laid out.
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  }, [live, workout]);
 
   return (
     <div>

@@ -2303,3 +2303,5 @@ html[data-bg='topo'] .ex-card {
 
 .set-table td.rep-below input{color:var(--danger)}
 .set-table td.rep-top input{color:var(--accent)}
+
+[data-card]{scroll-margin-top:96px}
