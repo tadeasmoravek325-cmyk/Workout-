@@ -91,7 +91,8 @@ export function topWork(s: Session, repMin = 1): TopWork | null {
     weight,
     reps: at.map((x) => x.reps ?? 0),
     rirs: at.map((x) => rirOf(x.rpe)).filter((v): v is number => v !== undefined),
-    failure: work.some((x) => x.type === 'failure' || rirOf(x.rpe) === 0),
+    // Drop sets end at failure by design, so they do not count as a sign of too much intensity.
+    failure: work.some((x) => x.type !== 'drop' && (x.type === 'failure' || rirOf(x.rpe) === 0)),
     date: s.date,
   };
 }

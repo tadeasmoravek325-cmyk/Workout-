@@ -159,4 +159,11 @@ describe('double progression engine', () => {
     expect(guide.state).toBe('building');
     expect(strict.state).toBe('hold');
   });
+
+  it('a drop set at failure is not a sign of too much intensity', () => {
+    const t3 = { repMin: 8, repMax: 12, sets: 3, rir: 2 };
+    const withDrop = (d: number) => session(d, [set(70, 10, 8), set(70, 9, 8), set(70, 8, 8), { ...set(50, 6, 10), type: 'drop' }]);
+    const a = evaluateExercise(bench, [withDrop(2), withDrop(9), withDrop(16)], t3);
+    expect(a.intensityHigh).toBeUndefined();
+  });
 });

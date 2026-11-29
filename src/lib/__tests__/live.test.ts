@@ -39,4 +39,11 @@ describe('reviewSets', () => {
   it('says how many sets are left while in range', () => {
     expect(reviewSets([set(10)], target).message).toMatch(/2 more to go/);
   });
+
+  it('does not judge drop sets against the range', () => {
+    const r = reviewSets([set(12, 8), set(12, 8), set(12, 8), set(5, 10, 'drop')], target);
+    expect(r.sets).toHaveLength(3);
+    expect(r.message).toMatch(/Top of the range/);
+    expect(reviewSets([set(5, undefined, 'drop')], target).message).toBeNull();
+  });
 });

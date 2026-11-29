@@ -31,7 +31,8 @@ export interface SetsReview {
  * it, at the top; reserve against the target; failure) and the exercise as a whole. Display only, nothing is written.
  */
 export function reviewSets(sets: WorkoutSet[], target: ExerciseTarget): SetsReview {
-  const done = sets.filter((s) => isLoggedWorkingSet(s) && (s.reps ?? 0) > 0);
+  // Drop sets are lighter on purpose and end near failure, so they are not judged against the rep range.
+  const done = sets.filter((s) => isLoggedWorkingSet(s) && s.type !== 'drop' && (s.reps ?? 0) > 0);
   const reviews: SetReview[] = done.map((s) => ({
     setId: s.id,
     status: repStatus(s.reps ?? 0, target),

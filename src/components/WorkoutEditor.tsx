@@ -746,7 +746,7 @@ function ExerciseCard({
                   </td>
                 )}
                 {hasReps(ex) && (
-                  <td className={live && s.done && isWorkingSet(s) ? `rep-${repOf(s)}` : undefined}>
+                  <td className={live && s.done && isWorkingSet(s) && s.type !== 'drop' ? `rep-${repOf(s)}` : undefined}>
                     <NumInput
                       ariaLabel={t('Reps')}
                       keypad={{ kind: 'reps', step: 1, rpe: s.rpe, onRpe: (v) => setField({ rpe: v }) }}
