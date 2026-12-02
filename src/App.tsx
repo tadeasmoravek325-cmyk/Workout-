@@ -138,7 +138,7 @@ function Shell() {
       </Suspense>
       {!fullscreen && <ActiveBar />}
       {!fullscreen && <BottomNav />}
-      <RestTimerBar aboveNav={!fullscreen} />
+      {pathname !== '/workout' && <RestTimerBar aboveNav={!fullscreen} />}
       <Keypad />
       <Toasts />
       <Dialogs />

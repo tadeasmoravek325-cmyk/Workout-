@@ -91,8 +91,6 @@ export function Keypad() {
     const root = document.documentElement;
     if (!active) {
       root.classList.remove('has-keypad');
-      // Closing the pad can leave iOS with a stale viewport: nudge it to lay out again.
-      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
       return;
     }
     root.classList.add('has-keypad');

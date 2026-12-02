@@ -2305,3 +2305,20 @@ html[data-bg='topo'] .ex-card {
 .set-table td.rep-top input{color:var(--accent)}
 
 [data-card]{scroll-margin-top:96px}
+
+/* Rest countdown inside the workout header: part of the page, so it can never drift away from the top. */
+.rest.inline {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 6px 8px 6px 14px;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.rest.inline .time {
+  font-size: 26px;
+}

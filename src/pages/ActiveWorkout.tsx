@@ -5,6 +5,7 @@ import { WorkoutEditor } from '../components/WorkoutEditor';
 import { confirmDialog, undoToast, useNow } from '../components/ui';
 import { fmtClock } from '../lib/format';
 import { minutesLeft } from '../lib/calc';
+import { RestTimerBar } from '../components/RestTimer';
 import { t, tn } from '../i18n';
 
 export default function ActiveWorkout() {
@@ -88,6 +89,7 @@ export default function ActiveWorkout() {
         <div className="progress" style={{ marginTop: 10, height: 4 }}>
           <div style={{ width: `${total ? (done / total) * 100 : 0}%`, background: 'var(--ok)' }} />
         </div>
+        <RestTimerBar inline />
       </div>
 
       <input
