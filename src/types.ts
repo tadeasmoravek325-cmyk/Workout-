@@ -191,6 +191,8 @@ export interface Settings {
   trainingFocus?: Focus;
   /** Cutting, maintaining or bulking. Optional; treated as maintaining. */
   phase?: Phase;
+  /** Where the rest countdown sits during a workout. Default: bottom. */
+  restPosition?: 'top' | 'bottom';
   /** Progression targets by exercise id. Missing entries use defaults for the training focus. */
   exerciseTargets?: Record<string, ExerciseTarget>;
   experience: Experience;

@@ -2322,3 +2322,21 @@ html[data-bg='topo'] .ex-card {
 .rest.inline .time {
   font-size: 26px;
 }
+
+/* Rest countdown docked to the bottom of the workout page. It is part of the page (sticky), not fixed to the window. */
+.wk-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.rest-dock {
+  position: sticky;
+  bottom: calc(10px + var(--safe-b));
+  margin-top: auto;
+  padding-top: 8px;
+  z-index: 60;
+}
+.rest-dock .rest.inline {
+  margin: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}

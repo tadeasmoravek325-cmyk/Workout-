@@ -16,6 +16,7 @@ export default function ActiveWorkout() {
   const navigate = useNavigate();
   const now = useNow(1000);
   const [confirming, setConfirming] = useState(false);
+  const top = useStore((s) => s.settings.restPosition) === 'top';
   const history = useStore((s) => s.workouts);
 
   // Keep the screen on during a workout: a sleeping phone pauses the rest timer and its alert.
@@ -64,7 +65,7 @@ export default function ActiveWorkout() {
   };
 
   return (
-    <div className="page">
+    <div className="page wk-page">
       <div className="wk-header">
         <div className="row between">
           <button className="btn ghost" onClick={() => navigate(-1)} aria-label={t('Minimize')}>
@@ -89,7 +90,7 @@ export default function ActiveWorkout() {
         <div className="progress" style={{ marginTop: 10, height: 4 }}>
           <div style={{ width: `${total ? (done / total) * 100 : 0}%`, background: 'var(--ok)' }} />
         </div>
-        <RestTimerBar inline />
+        {top && <RestTimerBar inline />}
       </div>
 
       <input
@@ -115,6 +116,12 @@ export default function ActiveWorkout() {
       >
         {t('Discard workout')}
       </button>
+
+      {!top && (
+        <div className="rest-dock">
+          <RestTimerBar inline />
+        </div>
+      )}
 
       {confirming && (
         <div className="overlay" onClick={() => setConfirming(false)}>

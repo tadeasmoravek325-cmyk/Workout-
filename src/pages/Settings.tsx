@@ -184,6 +184,12 @@ export default function SettingsPage() {
         <Row title={t('Auto-start rest timer')} desc={t('When you tick off a set')}>
           <Switch on={settings.autoStartRest} onChange={(autoStartRest) => update({ autoStartRest })} />
         </Row>
+        <Row title={t('Rest timer position')} desc={t('Where the countdown sits during a workout')}>
+          <select style={{ width: 110 }} value={settings.restPosition ?? 'bottom'} onChange={(e) => update({ restPosition: e.target.value as 'top' | 'bottom' })}>
+            <option value="bottom">{t('Bottom')}</option>
+            <option value="top">{t('Top')}</option>
+          </select>
+        </Row>
         <Row title={t('Sound when rest ends')}>
           <Switch on={settings.sound} onChange={(sound) => update({ sound })} />
         </Row>
