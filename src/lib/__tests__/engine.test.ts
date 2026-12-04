@@ -102,6 +102,22 @@ describe('double progression engine', () => {
       expect(a.weight).toBe(70);
       expect(a.setReps).toEqual([11, 10, 9]);
     });
+    it('A with RIR: plenty in reserve aims two reps higher, close to failure keeps the reps', () => {
+      // RIR 2 (RPE 8), RIR 4 (RPE 6) and RIR 0 (RPE 10) on three sets.
+      const a = evaluateExercise(bench, [session(2, [set(70, 10, 8), set(70, 9, 6), set(70, 8, 10)]), prior], t3);
+      expect(a.state).toBe('building');
+      expect(a.setReps).toEqual([11, 11, 8]); // +1, +2, +0
+      expect(a.reasons[0]).toMatch(/plenty in reserve/);
+      expect(a.reasons[0]).toMatch(/close to failure keep/);
+    });
+    it('A with RIR: never goes past the top of the range', () => {
+      const a = evaluateExercise(bench, [session(2, [set(70, 11, 6), set(70, 10, 6), set(70, 10, 6)]), prior], t3);
+      expect(a.setReps).toEqual([12, 12, 12]);
+    });
+    it('A without RIR: one more rep as before', () => {
+      const a = evaluateExercise(bench, [session(2, [set(70, 10), set(70, 9), set(70, 8)]), prior], t3);
+      expect(a.setReps).toEqual([11, 10, 9]);
+    });
     it('B: top of the range with the target RIR adds the increment and returns to the lower part of the range', () => {
       const a = evaluateExercise(bench, [session(2, [set(70, 12, 8), set(70, 12, 8), set(70, 12, 8)]), prior], { ...t3, increment: 2.5 });
       expect(a.state).toBe('ready');

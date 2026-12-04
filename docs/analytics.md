@@ -64,7 +64,7 @@ The engine looks at the most recent session in the same position as today's work
    - below the minimum reps in two sessions in a row at the same weight: suggest the weight lowered by one increment and aim for min+1 reps (state `reduce`), warn of fatigue;
    - below the minimum once, or total reps fell by more than 20 % since the last session at the same weight: keep the weight, aim for one more rep on each set, warn of fatigue.
 5. **B – top of the range:** every target set reached the top (at least the target number of sets). If RIR was logged and the lowest is below the target RIR, repeat the weight; otherwise add the increment (double when every set had 3 or more reps in reserve and more than the target) and aim for the bottom of the range, e.g. 8–10 of 8–12. Without RIR the increase is still advised, with lower confidence.
-6. **A – not at the top on every set:** keep the weight and aim for one more rep on **each** set, within the range: 10 / 9 / 8 becomes 11 / 10 / 9.
+6. **A – not at the top on every set:** keep the weight and aim for one more rep on **each** set, within the range: 10 / 9 / 8 becomes 11 / 10 / 9. With RIR logged this is set by set: a set with plenty in reserve (RIR of 3 or more and above the target) aims **two** reps higher, a set closer to failure than the target RIR **keeps** its reps, and a set without RIR gets one more rep. Never above the top of the range.
 
 Technique is not recorded in the app, so it cannot be part of the rule.
 

@@ -71,6 +71,8 @@ interface TopWork {
   /** Reps of every working set at that weight, in order (sets below the rep range included). */
   reps: number[];
   rirs: number[];
+  /** RIR of every set at that weight in order, undefined where it was not logged. */
+  setRirs: (number | undefined)[];
   /** Any working set of the session went to failure (RIR 0, or a set marked as failure). */
   failure: boolean;
   date: number;
@@ -91,6 +93,7 @@ export function topWork(s: Session, repMin = 1): TopWork | null {
     weight,
     reps: at.map((x) => x.reps ?? 0),
     rirs: at.map((x) => rirOf(x.rpe)).filter((v): v is number => v !== undefined),
+    setRirs: at.map((x) => rirOf(x.rpe)),
     // Drop sets end at failure by design, so they do not count as a sign of too much intensity.
     failure: work.some((x) => x.type !== 'drop' && (x.type === 'failure' || rirOf(x.rpe) === 0)),
     date: s.date,
@@ -152,6 +155,21 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
   };
   const keep = (): number[] => perSet((r) => r);
   const plus = (): number[] => perSet((r) => Math.min(target.repMax, Math.max(target.repMin, r + 1)));
+  // Situation A with RIR: a set with plenty in reserve aims two reps higher, one close to failure keeps its reps.
+  const bigReserve = Math.max(3, targetRir + 1);
+  const rirOfSet = (i: number) => last.setRirs[Math.min(i, last.setRirs.length - 1)];
+  const byReserve = (): { reps: number[]; more: boolean; held: boolean } => {
+    let more = false;
+    let held = false;
+    const reps = perSet((r, i) => {
+      const rir = rirOfSet(i);
+      const step = rir === undefined ? 1 : rir >= bigReserve ? 2 : rir < targetRir ? 0 : 1;
+      if (step === 2) more = true;
+      if (step === 0) held = true;
+      return Math.min(target.repMax, Math.max(target.repMin, r + step));
+    });
+    return { reps, more, held };
+  };
   const asText = (a: number[]) => a.join(' / ');
   const answer = (state: ProgressState, weight: number | undefined, setReps: number[], reasons: string[], extra: Partial<ProgressAdvice> = {}): ProgressAdvice => ({
     ...out,
@@ -281,6 +299,14 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
   }
 
   // Situation A: not at the top on every set. Same weight, one more rep on each set.
-  const reps = plus();
-  return answer('building', last.weight, reps, [t('Stay at {w} and aim for {reps}. Add {what} once every set reaches {max}.', { w: W(last.weight), what: repsOnly ? t('difficulty') : t('weight'), reps: asText(reps), max: target.repMax })]);
+  const { reps, more, held } = byReserve();
+  const note = [
+    more ? t('You had plenty in reserve on some sets, so they aim two reps higher.') : '',
+    held ? t('Sets close to failure keep the same reps.') : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return answer('building', last.weight, reps, [
+    `${t('Stay at {w} and aim for {reps}. Add {what} once every set reaches {max}.', { w: W(last.weight), what: repsOnly ? t('difficulty') : t('weight'), reps: asText(reps), max: target.repMax })}${note ? ` ${note}` : ''}`,
+  ]);
 }
