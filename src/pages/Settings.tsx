@@ -28,6 +28,19 @@ function Row({ title, desc, children }: { title: string; desc?: string; children
 
 const ALL_PLATES = [50, 25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5];
 
+/** Drops the cached copy of the app and reloads, to pick up the newest version. Your workouts are stored separately and are not touched. */
+async function updateApp() {
+  try {
+    const regs = await navigator.serviceWorker?.getRegistrations();
+    await Promise.all((regs ?? []).map((r) => r.unregister()));
+    const keys = await caches?.keys();
+    await Promise.all((keys ?? []).map((k) => caches.delete(k)));
+  } catch {
+    /* reload anyway */
+  }
+  location.reload();
+}
+
 export default function SettingsPage() {
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
@@ -307,6 +320,17 @@ export default function SettingsPage() {
             })}
           </div>
         </div>
+      </div>
+
+      <div className="section-title mt-l">
+        <h2>{t('App')}</h2>
+      </div>
+      <div className="list">
+        <Row title={t('Version')} desc={typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}>
+          <button className="btn sm soft" onClick={() => void updateApp()}>
+            {t('Update app')}
+          </button>
+        </Row>
       </div>
 
       <div className="section-title mt-l">
