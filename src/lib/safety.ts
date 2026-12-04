@@ -128,6 +128,11 @@ export function coalescedJsonStorage<S>(base: StateStorage, delayMs = 300): Pers
   const flush = (): Promise<void> => {
     if (timer) clearTimeout(timer);
     timer = null;
+    // Writes are blocked until the stored data has loaded. Keep the change and try again instead of dropping it.
+    if (pending && !useSafety.getState().writesAllowed) {
+      timer = setTimeout(() => void flush(), delayMs);
+      return Promise.resolve();
+    }
     const p = pending;
     pending = null;
     if (!p) return Promise.resolve();

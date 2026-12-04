@@ -112,7 +112,8 @@ describe('coalescedJsonStorage', () => {
     vi.useFakeTimers();
     const writes: string[] = [];
     const base = { getItem: async () => null, setItem: async (_n: string, v: string) => void writes.push(v), removeItem: async () => {} };
-    const { coalescedJsonStorage } = await import('../safety');
+    const { coalescedJsonStorage, useSafety } = await import('../safety');
+    useSafety.setState({ writesAllowed: true });
     const st = coalescedJsonStorage<{ n: number }>(base, 300);
     for (let i = 1; i <= 5; i++) void st.setItem('k', { state: { n: i }, version: 1 });
     expect(writes).toHaveLength(0);
@@ -124,6 +125,25 @@ describe('coalescedJsonStorage', () => {
     await st.flush();
     expect(writes).toHaveLength(2);
     expect(JSON.parse(writes[1]).state.n).toBe(6);
+    vi.useRealTimers();
+  });
+});
+
+describe('coalescedJsonStorage before the data has loaded', () => {
+  it('keeps a change made before the load finished and writes it afterwards', async () => {
+    vi.useFakeTimers();
+    const writes: string[] = [];
+    const base = { getItem: async () => null, setItem: async (_n: string, v: string) => void writes.push(v), removeItem: async () => {} };
+    const { coalescedJsonStorage, useSafety } = await import('../safety');
+    useSafety.setState({ writesAllowed: false });
+    const st = coalescedJsonStorage<{ n: number }>(base, 100);
+    void st.setItem('k', { state: { n: 1 }, version: 1 });
+    await vi.advanceTimersByTimeAsync(350);
+    expect(writes).toHaveLength(0); // still not allowed: nothing lost, nothing written
+    useSafety.setState({ writesAllowed: true });
+    await vi.advanceTimersByTimeAsync(150);
+    expect(writes).toHaveLength(1);
+    expect(JSON.parse(writes[0]).state.n).toBe(1);
     vi.useRealTimers();
   });
 });

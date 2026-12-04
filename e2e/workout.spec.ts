@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 /** Smoke test: a workout survives closing the app, can be completed, and ends up in the history. */
 test('log, reload and finish a workout', async ({ page }) => {
   await page.goto('/');
+  // Wait until the app has loaded its stored data; changes made before that are not saved.
+  await page.waitForFunction(async () => (await import('/src/lib/safety.ts')).useSafety.getState().writesAllowed);
   await page.evaluate(async () => {
     const { useStore } = await import('/src/store/store.ts');
     useStore.setState((x) => ({ settings: { ...x.settings, onboarded: true } }));
