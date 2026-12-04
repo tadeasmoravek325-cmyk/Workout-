@@ -5,6 +5,7 @@ import { fmtNum, fromDisplayWeight, toDisplayWeight } from '../lib/format';
 import { plateCalc } from '../lib/calc';
 import { useStore } from '../store/store';
 import { PLATE_COLORS } from './PlateVisual';
+import { RIR_OPTIONS, RPE_OPTIONS, effortValue, storedRpe, type EffortScale } from '../core/effort';
 import { t } from '../i18n';
 
 export type KeypadKind = 'weight' | 'reps' | 'distance';
@@ -44,7 +45,6 @@ export const useKeypad = create<KeypadState>((set) => ({
   close: () => set({ active: null, rpeOpen: false, platesOpen: false }),
 }));
 
-const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 function toNumber(text: string): number {
   const n = Number(text.replace(',', '.'));
@@ -84,6 +84,7 @@ function goNext(from: HTMLInputElement) {
  */
 export function Keypad() {
   const { active, rpeOpen, platesOpen } = useKeypad();
+  const scale: EffortScale = useStore((s) => s.settings.effortScale) ?? 'rir';
   const box = useRef<HTMLDivElement>(null);
 
   // Keep the page scrollable past the pad so the focused field is never hidden behind it.
@@ -139,14 +140,15 @@ export function Keypad() {
     <div ref={box} className="keypad" role="group" aria-label={t('Number pad')} {...noFocusLoss}>
       {rpeOpen ? (
         <div className="keypad-rpe">
-          <div className="small muted bold">{t('How hard was it? (RPE)')}</div>
+          <div className="small muted bold">{scale === 'rir' ? t('How many reps did you have left? (RIR)') : t('How hard was it? (RPE)')}</div>
           <div className="keypad-rpe-grid">
-            {RPE_VALUES.map((v) => (
+            {(scale === 'rir' ? RIR_OPTIONS : RPE_OPTIONS).map((v) => (
               <button
                 key={v}
-                className={`kp ${active.rpe === v ? 'on' : ''}`}
+                className={`kp ${effortValue(scale, active.rpe) === v ? 'on' : ''}`}
                 onClick={() => {
-                  active.onRpe?.(active.rpe === v ? undefined : v);
+                  const rpe = storedRpe(scale, v);
+                  active.onRpe?.(active.rpe === rpe ? undefined : rpe);
                   useKeypad.setState({ rpeOpen: false });
                 }}
               >
@@ -193,7 +195,7 @@ export function Keypad() {
             </button>
             {showRpe ? (
               <button className="kp" onClick={() => useKeypad.setState({ rpeOpen: true })}>
-                {active.rpe ? `RPE ${fmtNum(active.rpe, 1)}` : 'RPE'}
+                {active.rpe !== undefined ? `${scale.toUpperCase()} ${fmtNum(effortValue(scale, active.rpe) ?? 0, 1)}` : scale.toUpperCase()}
               </button>
             ) : showPlates ? (
               <button

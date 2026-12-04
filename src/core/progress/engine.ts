@@ -141,7 +141,7 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
   if (mixed) confidence = confidence === 'high' ? 'medium' : 'low';
   const out: ProgressAdvice = { ...base, sessionsUsed: tops.length, confidence };
   const warnings = out.warnings;
-  if (!hasRir) warnings.push(t('RIR was not logged, so the advice is less certain.'));
+  if (!hasRir) warnings.push(t('RIR was not logged, so the advice is less certain. Turn it on in the ⋯ menu of an exercise.'));
   if (mixed) warnings.push(t('Earlier sessions were done in a different position in the workout, so they compare less well.'));
 
   // Rep goal for each working set: from last time's reps, kept inside the range, always one entry per target set.

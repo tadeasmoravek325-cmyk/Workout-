@@ -217,7 +217,10 @@ export interface Settings {
   theme: 'dark' | 'light' | 'system';
   /** Decorative background behind the pages. */
   background?: 'none' | 'topo';
+  /** Show the effort column (RIR or RPE) next to each set. */
   showRpe: boolean;
+  /** How effort is entered and shown. Stored as RPE either way: RPE = 10 − RIR. Default: RIR. */
+  effortScale?: 'rir' | 'rpe';
   smartCoach: boolean;
   /** When the user last saved a backup file (ms). */
   lastBackupAt?: number;

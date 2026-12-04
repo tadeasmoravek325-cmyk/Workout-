@@ -287,7 +287,7 @@ export default function WorkoutDetail() {
                           {s.type === 'normal' ? n : s.type === 'warmup' ? 'W' : s.type === 'drop' ? 'D' : 'F'}
                         </span>
                         {describeSet(s, ex, settings)}
-                        {s.rpe ? <span className="muted"> @ RPE {fmtNum(s.rpe, 1)}</span> : null}
+                        {s.rpe ? <span className="muted"> @ {settings.effortScale === 'rpe' ? `RPE ${fmtNum(s.rpe, 1)}` : `RIR ${fmtNum(10 - s.rpe, 1)}`}</span> : null}
                       </span>
                       {s.weight && s.reps && ex.type === 'weight_reps' ? (
                         <span className="muted tiny">1RM {fmtNum(toDisplayWeight(e1rm(s.weight, s.reps), unit))}</span>

@@ -227,8 +227,14 @@ export default function SettingsPage() {
             <option value="both">{t('Both (5–10 reps)')}</option>
           </select>
         </Row>
-        <Row title={t('Log RPE')} desc={t('How hard a set felt (6–10). The coach uses it as reps in reserve; without it, advice is less certain.')}>
+        <Row title={t('Log effort')} desc={t('Reps you had left (RIR) or how hard a set felt (RPE) for each set. The coach uses it; without it, advice is less certain.')}>
           <Switch on={settings.showRpe} onChange={(showRpe) => update({ showRpe })} />
+        </Row>
+        <Row title={t('Effort scale')} desc={t('RIR 2 is the same as RPE 8')}>
+          <select style={{ width: 90 }} value={settings.effortScale ?? 'rir'} onChange={(e) => update({ effortScale: e.target.value as 'rir' | 'rpe' })}>
+            <option value="rir">RIR</option>
+            <option value="rpe">RPE</option>
+          </select>
         </Row>
         <Row title={t('Smart coach')} desc={t('Suggests weight and reps based on your last workout')}>
           <Switch on={settings.smartCoach} onChange={(smartCoach) => update({ smartCoach })} />

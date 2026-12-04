@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Calculator, Copy, Crosshair, Dumbbell, Flame, Link2, ListPlus, NotebookPen, Pin, PlayCircle, Replace, Timer, Trash2, TrendingUp, TriangleAlert, Trophy, Unlink } from 'lucide-react';
+import { Calculator, Copy, Gauge, Crosshair, Dumbbell, Flame, Link2, ListPlus, NotebookPen, Pin, PlayCircle, Replace, Timer, Trash2, TrendingUp, TriangleAlert, Trophy, Unlink } from 'lucide-react';
 import { Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Exercise, SetType, Settings, Workout, WorkoutExercise, WorkoutSet } from '../types';
@@ -31,6 +31,7 @@ import { defaultFocus } from '../core/progress/engine';
 import { targetForExercise } from '../core/progress/ranges';
 import { repStatus, reviewSets } from '../core/progress/live';
 import { currentExerciseId } from '../core/current';
+import { effortOptions, effortValue, storedRpe, type EffortScale } from '../core/effort';
 import { lastSession } from '../core/history';
 import { t, tn } from '../i18n';
 
@@ -45,7 +46,6 @@ const SET_TYPE_NAME: Record<SetType, string> = {
   failure: 'Failure',
 };
 const CONFIDENCE_LABEL = { low: 'low', medium: 'medium', high: 'high' } as const;
-const RPE_OPTIONS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 const REST_OPTIONS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
 function hasWeight(ex: Exercise) {
@@ -271,6 +271,7 @@ function ExerciseCard({
   const [setIdx, setSetIdx] = useState<number | null>(null);
   const pinned = useStore((s) => s.exerciseNotes?.[ex.id]);
   const setExerciseNote = useStore((s) => s.setExerciseNote);
+  const updateSettings = useStore((s) => s.updateSettings);
   const [pinDraft, setPinDraft] = useState('');
 
   const exMap = useExerciseMap();
@@ -381,6 +382,7 @@ function ExerciseCard({
     });
   };
 
+  const scale: EffortScale = settings.effortScale ?? 'rir';
   const target = targetForExercise(ex, settings);
   const review = useMemo(() => reviewSets(we.sets, target), [we.sets, target]);
   const repOf = (s: WorkoutSet) => (s.reps ? repStatus(s.reps, target) : 'in');
@@ -393,7 +395,7 @@ function ExerciseCard({
     ex.type === 'distance_duration' && 'km',
     hasReps(ex) && t('Reps'),
     hasTime(ex) && t('Time'),
-    hasReps(ex) && settings.showRpe && 'RPE',
+    hasReps(ex) && settings.showRpe && scale.toUpperCase(),
   ].filter(Boolean) as string[];
 
   const replaceWith = (alt: Exercise) => {
@@ -532,6 +534,9 @@ function ExerciseCard({
           {hasWeight(ex) && ex.type === 'weight_reps' && <button onClick={() => setSheet('warmup')}>
               <Flame size={17} /> {t('Warm-up sets')}
             </button>}
+          <button onClick={() => updateSettings({ showRpe: !settings.showRpe })}>
+            <Gauge size={17} /> {settings.showRpe ? t('Hide {scale} column', { scale: scale.toUpperCase() }) : t('Log {scale} for sets', { scale: scale.toUpperCase() })}
+          </button>
           <button onClick={() => setSheet('rest')}>
             <Timer size={17} /> {t('Set rest time')}
           </button>
@@ -654,7 +659,7 @@ function ExerciseCard({
             <th style={{ width: 34 }}>{t('Set')}</th>
             <th>{t('Previous')}</th>
             {cols.map((c) => (
-              <th key={c} style={{ width: c === 'RPE' ? 48 : undefined }}>
+              <th key={c} style={{ width: c === 'RPE' || c === 'RIR' ? 48 : undefined }}>
                 {c}
               </th>
             ))}
@@ -783,12 +788,12 @@ function ExerciseCard({
                   <td>
                     <select
                       className="rpe-select"
-                      aria-label="RPE"
-                      value={s.rpe ?? ''}
-                      onChange={(e) => setField({ rpe: e.target.value ? Number(e.target.value) : undefined })}
+                      aria-label={scale.toUpperCase()}
+                      value={effortValue(scale, s.rpe) ?? ''}
+                      onChange={(e) => setField({ rpe: e.target.value === '' ? undefined : storedRpe(scale, Number(e.target.value)) })}
                     >
                       <option value="">–</option>
-                      {RPE_OPTIONS.map((r) => (
+                      {effortOptions(scale, s.rpe).map((r) => (
                         <option key={r} value={r}>
                           {fmtNum(r, 1)}
                         </option>
