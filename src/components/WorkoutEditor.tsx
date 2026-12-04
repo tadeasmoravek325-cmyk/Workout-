@@ -390,6 +390,8 @@ function ExerciseCard({
   const scale: EffortScale = settings.effortScale ?? 'rir';
   const target = targetForExercise(ex, settings);
   const review = useMemo(() => reviewSets(we.sets, target), [we.sets, target]);
+  // What the sets done so far say, shown in the coach card and hidden with it.
+  const liveNote = live ? review.message : null;
   const repOf = (s: WorkoutSet) => (s.reps ? repStatus(s.reps, target) : 'in');
 
   const workingWeight =
@@ -507,7 +509,7 @@ function ExerciseCard({
         </Link>
         {allDone && <span className="badge ok">{t('Done')}</span>}
         {we.supersetId && <span className="badge" style={{ color: 'var(--purple)' }}>{t('Superset')}</span>}
-        {suggestion && (
+        {(suggestion || liveNote) && (
           <button
             className={`icon-btn ${hiddenCoach ? '' : 'accent'}`}
             onClick={() => setCoachHidden(!hiddenCoach)}
@@ -636,37 +638,48 @@ function ExerciseCard({
         </button>
       )}
 
-      {suggestion && !hiddenCoach && (
-        <div className={`coach ${suggestion.kind === 'deload' ? 'deload' : ''}`}>
+      {(suggestion || liveNote) && !hiddenCoach && (
+        <div className={`coach ${suggestion?.kind === 'deload' ? 'deload' : ''}`}>
           <span className="coach-ico">
-            {suggestion.kind === 'deload' ? <TriangleAlert size={18} /> : suggestion.kind === 'increase' ? <TrendingUp size={18} /> : <Crosshair size={18} />}
+            {suggestion?.kind === 'deload' ? <TriangleAlert size={18} /> : suggestion?.kind === 'increase' ? <TrendingUp size={18} /> : <Crosshair size={18} />}
           </span>
           <div className="grow">
-            <div className="bold">
-              {t('Today:')}{' '}
-              {describeSet(
-                { weight: suggestion.weight, reps: suggestion.reps, durationSec: suggestion.durationSec },
-                ex,
-                settings,
-              )}
-            </div>
-            <div className="muted tiny">{suggestion.reason}</div>
-            {suggestion.advice && (
-              <div className="muted tiny" style={{ marginTop: 2 }}>
-                {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
-                {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
-                {/* The "RIR not logged" reminder is already in the confidence; the other warnings matter. */}
-                {suggestion.advice.warnings
-                  .filter((w) => !w.startsWith('RIR was not logged'))
-                  .map((w) => (
-                    <div key={w}>{w}</div>
-                  ))}
+            {suggestion && (
+              <>
+                <div className="bold">
+                  {t('Today:')}{' '}
+                  {describeSet(
+                    { weight: suggestion.weight, reps: suggestion.reps, durationSec: suggestion.durationSec },
+                    ex,
+                    settings,
+                  )}
+                </div>
+                <div className="muted tiny">{suggestion.reason}</div>
+                {suggestion.advice && (
+                  <div className="muted tiny" style={{ marginTop: 2 }}>
+                    {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
+                    {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
+                    {/* The "RIR not logged" reminder is already in the confidence; the other warnings matter. */}
+                    {suggestion.advice.warnings
+                      .filter((w) => !w.startsWith('RIR was not logged'))
+                      .map((w) => (
+                        <div key={w}>{w}</div>
+                      ))}
+                  </div>
+                )}
+              </>
+            )}
+            {liveNote && (
+              <div className={`tiny ${review.topOnEverySet ? 'accent' : 'muted'}`} style={{ marginTop: suggestion ? 6 : 0 }}>
+                {liveNote}
               </div>
             )}
           </div>
-          <button className="btn sm soft" onClick={applySuggestion}>
-            {t('Apply')}
-          </button>
+          {suggestion && (
+            <button className="btn sm soft" onClick={applySuggestion}>
+              {t('Apply')}
+            </button>
+          )}
         </div>
       )}
 
@@ -829,11 +842,6 @@ function ExerciseCard({
           })}
         </tbody>
       </table>
-      {live && review.message && (
-        <div className={`tiny ${review.topOnEverySet ? 'accent' : 'muted'}`} style={{ margin: '6px 4px 0' }}>
-          {review.message}
-        </div>
-      )}
       {swipe && swipe.dx < -4 && (
         <div
           className={`swipe-del ${swipe.armed ? 'armed' : ''}`}
