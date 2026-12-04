@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseHistory, lastSession, type Session } from '../../core/history';
 import { analyzeTrend, trendPoints } from '../../core/progress/trend';
 import { evaluateExercise } from '../../core/progress/engine';
-import { suggestNext } from '../calc';
+import { detectPRs, suggestNext } from '../calc';
 import { BUILTIN_EXERCISES } from '../../data/exercises';
 import type { Workout, WorkoutSet } from '../../types';
 
@@ -47,5 +47,23 @@ describe('deload workouts', () => {
   it('does not change a normal workout when nothing is a deload', () => {
     const normal = exerciseHistory([wo(9, [set(70, 10), set(70, 9), set(70, 8)])], 'bench-press');
     expect(suggestNext(bench, normal, { recent: 0, session: 0 }, Date.now(), target)?.setReps).toEqual([11, 10, 9]);
+  });
+
+  it('counts a deload as a normal session when it matched or beat your last normal one', () => {
+    const same = exerciseHistory([wo(2, [set(70, 10), set(70, 9), set(70, 8)], true), wo(9, [set(70, 10), set(70, 9), set(70, 8)])], 'bench-press');
+    expect(same[0].deload).toBeUndefined();
+    const better = exerciseHistory([wo(2, [set(72.5, 8)], true), wo(9, [set(70, 10), set(70, 9)])], 'bench-press');
+    expect(better[0].deload).toBeUndefined();
+    const worse = exerciseHistory([wo(2, [set(70, 8)], true), wo(9, [set(70, 10)])], 'bench-press');
+    expect(worse[0].deload).toBe(true);
+    // A matching deload is then what the next workout builds on, and it shows in the trend.
+    expect(lastSession(same)?.workoutId).toBe(same[0].workoutId);
+    expect(trendPoints(same)).toHaveLength(2);
+  });
+  it('counts a personal record made in a deload', () => {
+    const earlier = [wo(9, [set(70, 8)])];
+    const deload = wo(2, [set(72.5, 8)], true);
+    const exMap = new Map(BUILTIN_EXERCISES.map((e) => [e.id, e]));
+    expect(detectPRs(deload, earlier, exMap).some((h) => h.kind === 'weight')).toBe(true);
   });
 });

@@ -1,5 +1,7 @@
 import type { Exercise, WorkoutSet, Workout } from '../types';
 import { priorTargetSets } from './muscles';
+import { compareBest, type BestSet } from './progress/trend';
+import { isLoggedWorkingSet } from './metrics';
 
 export interface Session {
   workoutId: string;
@@ -8,7 +10,7 @@ export interface Session {
   sets: WorkoutSet[];
   /** Working sets done earlier in that workout on the same main muscles. Only known when the catalogue is passed. */
   priorSets?: number;
-  /** The workout was marked as a deload. */
+  /** The workout was marked as a deload and did not match your last normal session. A deload that did counts as a normal one. */
   deload?: boolean;
 }
 
@@ -35,5 +37,25 @@ export function exerciseHistory(workouts: Workout[], exerciseId: string, exMap?:
       out.push(session);
     });
   }
-  return out.sort((a, b) => b.date - a.date);
+  out.sort((a, b) => b.date - a.date);
+  // A deload that was at least as good as your last normal session proves what you can do, so it counts as a normal session.
+  out.forEach((s, i) => {
+    if (!s.deload) return;
+    const older = out.slice(i + 1).find((x) => !x.deload);
+    const mine = bestSet(s);
+    const theirs = older && bestSet(older);
+    if (mine && theirs && compareBest(mine, theirs) >= 0) delete s.deload;
+  });
+  return out;
+}
+
+/** The heaviest working set of a session, at the same weight the one with most reps. */
+function bestSet(s: Session): BestSet | null {
+  let best: BestSet | null = null;
+  for (const x of s.sets) {
+    if (!isLoggedWorkingSet(x) || (x.reps ?? 0) <= 0) continue;
+    const c = { weight: x.weight ?? 0, reps: x.reps ?? 0 };
+    if (!best || compareBest(c, best) > 0) best = c;
+  }
+  return best;
 }

@@ -84,6 +84,7 @@ A workout can be marked as a **Deload** (the chip under the title in a running w
 - it is **left out of progress**: the trend (stagnation, decline), the progress panel and the best-set comparison skip deload sessions, so a lighter week never looks like a decline;
 - the **next normal workout builds on your last normal session**, not on the deload: the "Previous" column, the prefilled weights and the advice all use the latest non-deload session (the latest session of all when every session was a deload);
 - in the deload workout itself the coach suggests the last normal working weight **10 % lighter** (rounded to 2.5 kg) with the same reps, easy sets with 3 or more reps in reserve, and a set or two fewer is fine. The 10 % and the "easy" guidance are heuristics: the evidence for specific deload rules is weak.
+A deload that **matched or beat your last normal session** (its best set is at least as good as the best set of the nearest earlier non-deload session) is treated as a normal session: it counts in the trend and the next workout can build on it. **Records are never skipped**: a personal record made in a deload counts as a record, in the live notice and in the history.
 The workout still counts for the weekly goal, the streak, volume and set counts, because the training happened.
 
 ## Rep range suggestions (`core/progress/ranges.ts`)
