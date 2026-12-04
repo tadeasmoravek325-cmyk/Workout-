@@ -86,3 +86,14 @@ export function splitUnit(s: string): [string, string] {
   const i = s.indexOf(' ');
   return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)];
 }
+
+/** First sentence of a text, without cutting a decimal number such as "17.5 kg" in two. Returns the whole text if there is one sentence. */
+export function firstSentence(text: string): string {
+  const m = text.match(/^.*?[.!?](?=\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]|$)/s);
+  return m ? m[0] : text;
+}
+
+/** Everything after the first sentence. */
+export function afterFirstSentence(text: string): string {
+  return text.slice(firstSentence(text).length).trim();
+}

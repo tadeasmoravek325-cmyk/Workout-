@@ -17,7 +17,7 @@ import {
   type Session,
   type Suggestion,
 } from '../lib/calc';
-import { fmtClock, fmtNum, fromDisplayWeight, parseClock, toDisplayWeight } from '../lib/format';
+import { afterFirstSentence, firstSentence, fmtClock, fmtNum, fromDisplayWeight, parseClock, toDisplayWeight } from '../lib/format';
 import { findSubstitutes } from '../lib/substitutes';
 import { askNotificationsOnce, unlockAudio } from '../lib/feedback';
 import { haptic } from '../lib/celebrate';
@@ -272,6 +272,12 @@ function ExerciseCard({
   const pinned = useStore((s) => s.exerciseNotes?.[ex.id]);
   const setExerciseNote = useStore((s) => s.setExerciseNote);
   const updateSettings = useStore((s) => s.updateSettings);
+  const hiddenCoach = !!settings.hiddenCoach?.includes(ex.id);
+  const [coachMore, setCoachMore] = useState(false);
+  const setCoachHidden = (hide: boolean) => {
+    const rest = (settings.hiddenCoach ?? []).filter((id) => id !== ex.id);
+    updateSettings({ hiddenCoach: hide ? [...rest, ex.id] : rest });
+  };
   const [pinDraft, setPinDraft] = useState('');
 
   const exMap = useExerciseMap();
@@ -621,7 +627,12 @@ function ExerciseCard({
         </button>
       )}
 
-      {suggestion && (
+      {suggestion && hiddenCoach && (
+        <button className="chip" style={{ margin: '4px 0 2px' }} onClick={() => setCoachHidden(false)} aria-label={t('Show coach advice')}>
+          <Crosshair size={13} style={{ verticalAlign: -2 }} /> {t('Coach')}
+        </button>
+      )}
+      {suggestion && !hiddenCoach && (
         <div className={`coach ${suggestion.kind === 'deload' ? 'deload' : ''}`}>
           <span className="coach-ico">
             {suggestion.kind === 'deload' ? <TriangleAlert size={18} /> : suggestion.kind === 'increase' ? <TrendingUp size={18} /> : <Crosshair size={18} />}
@@ -635,16 +646,29 @@ function ExerciseCard({
                 settings,
               )}
             </div>
-            <div className="muted tiny">{suggestion.reason}</div>
-            {suggestion.advice && (
+            <div className="muted tiny">{firstSentence(suggestion.reason)}</div>
+            {coachMore && (
               <div className="muted tiny" style={{ marginTop: 2 }}>
-                {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
-                {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
-                {suggestion.advice.warnings.map((w) => (
+                {afterFirstSentence(suggestion.reason) && <div>{afterFirstSentence(suggestion.reason)}</div>}
+                {suggestion.advice && (
+                  <div>
+                    {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
+                    {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
+                  </div>
+                )}
+                {suggestion.advice?.warnings.map((w) => (
                   <div key={w}>{w}</div>
                 ))}
               </div>
             )}
+            <div className="row tiny" style={{ gap: 14, marginTop: 4 }}>
+              <button className="accent bold" onClick={() => setCoachMore((v) => !v)}>
+                {coachMore ? t('Less') : t('More')}
+              </button>
+              <button className="muted bold" onClick={() => setCoachHidden(true)}>
+                {t('Hide')}
+              </button>
+            </div>
           </div>
           <button className="btn sm soft" onClick={applySuggestion}>
             {t('Apply')}
