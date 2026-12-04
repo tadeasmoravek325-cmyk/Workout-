@@ -17,7 +17,7 @@ import {
   type Session,
   type Suggestion,
 } from '../lib/calc';
-import { afterFirstSentence, firstSentence, fmtClock, fmtNum, fromDisplayWeight, parseClock, toDisplayWeight } from '../lib/format';
+import { fmtClock, fmtNum, fromDisplayWeight, parseClock, toDisplayWeight } from '../lib/format';
 import { findSubstitutes } from '../lib/substitutes';
 import { askNotificationsOnce, unlockAudio } from '../lib/feedback';
 import { haptic } from '../lib/celebrate';
@@ -273,7 +273,6 @@ function ExerciseCard({
   const setExerciseNote = useStore((s) => s.setExerciseNote);
   const updateSettings = useStore((s) => s.updateSettings);
   const hiddenCoach = !!settings.hiddenCoach?.includes(ex.id);
-  const [coachMore, setCoachMore] = useState(false);
   const setCoachHidden = (hide: boolean) => {
     const rest = (settings.hiddenCoach ?? []).filter((id) => id !== ex.id);
     updateSettings({ hiddenCoach: hide ? [...rest, ex.id] : rest });
@@ -508,6 +507,16 @@ function ExerciseCard({
         </Link>
         {allDone && <span className="badge ok">{t('Done')}</span>}
         {we.supersetId && <span className="badge" style={{ color: 'var(--purple)' }}>{t('Superset')}</span>}
+        {suggestion && (
+          <button
+            className={`icon-btn ${hiddenCoach ? '' : 'accent'}`}
+            onClick={() => setCoachHidden(!hiddenCoach)}
+            aria-label={hiddenCoach ? t('Show coach advice') : t('Hide coach advice')}
+            aria-pressed={!hiddenCoach}
+          >
+            <Crosshair size={18} />
+          </button>
+        )}
         <button className="icon-btn" onClick={() => setMenu(!menu)} aria-label={t('Exercise options')}>
           ⋯
         </button>
@@ -627,11 +636,6 @@ function ExerciseCard({
         </button>
       )}
 
-      {suggestion && hiddenCoach && (
-        <button className="chip" style={{ margin: '4px 0 2px' }} onClick={() => setCoachHidden(false)} aria-label={t('Show coach advice')}>
-          <Crosshair size={13} style={{ verticalAlign: -2 }} /> {t('Coach')}
-        </button>
-      )}
       {suggestion && !hiddenCoach && (
         <div className={`coach ${suggestion.kind === 'deload' ? 'deload' : ''}`}>
           <span className="coach-ico">
@@ -646,29 +650,19 @@ function ExerciseCard({
                 settings,
               )}
             </div>
-            <div className="muted tiny">{firstSentence(suggestion.reason)}</div>
-            {coachMore && (
+            <div className="muted tiny">{suggestion.reason}</div>
+            {suggestion.advice && (
               <div className="muted tiny" style={{ marginTop: 2 }}>
-                {afterFirstSentence(suggestion.reason) && <div>{afterFirstSentence(suggestion.reason)}</div>}
-                {suggestion.advice && (
-                  <div>
-                    {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
-                    {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
-                  </div>
-                )}
-                {suggestion.advice?.warnings.map((w) => (
-                  <div key={w}>{w}</div>
-                ))}
+                {t('Confidence: {level}', { level: t(CONFIDENCE_LABEL[suggestion.advice.confidence]) })} ·{' '}
+                {tn(suggestion.advice.sessionsUsed, 'based on {n} session', 'based on {n} sessions')}
+                {/* The "RIR not logged" reminder is already in the confidence; the other warnings matter. */}
+                {suggestion.advice.warnings
+                  .filter((w) => !w.startsWith('RIR was not logged'))
+                  .map((w) => (
+                    <div key={w}>{w}</div>
+                  ))}
               </div>
             )}
-            <div className="row tiny" style={{ gap: 14, marginTop: 4 }}>
-              <button className="accent bold" onClick={() => setCoachMore((v) => !v)}>
-                {coachMore ? t('Less') : t('More')}
-              </button>
-              <button className="muted bold" onClick={() => setCoachHidden(true)}>
-                {t('Hide')}
-              </button>
-            </div>
           </div>
           <button className="btn sm soft" onClick={applySuggestion}>
             {t('Apply')}

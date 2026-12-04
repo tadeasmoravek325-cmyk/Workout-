@@ -2340,3 +2340,5 @@ html[data-bg='topo'] .ex-card {
   margin: 0;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
+
+.icon-btn.accent{color:var(--accent)}
