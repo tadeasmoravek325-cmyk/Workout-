@@ -155,7 +155,9 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
   };
   const keep = (): number[] => perSet((r) => r);
   const plus = (): number[] => perSet((r) => Math.min(target.repMax, Math.max(target.repMin, r + 1)));
-  // Situation A with RIR: a set with plenty in reserve aims two reps higher, one close to failure keeps its reps.
+  // Situation A with RIR: a set with plenty in reserve aims two reps higher; only a set taken to failure keeps its reps.
+  // A set one rep short of the target reserve still adds a rep: holding it back would stall progress, and the next
+  // set at the same weight is easier anyway. Repeated failure is caught by the intensity rule.
   const bigReserve = Math.max(3, targetRir + 1);
   const rirOfSet = (i: number) => last.setRirs[Math.min(i, last.setRirs.length - 1)];
   const byReserve = (): { reps: number[]; more: boolean; held: boolean } => {
@@ -163,7 +165,7 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
     let held = false;
     const reps = perSet((r, i) => {
       const rir = rirOfSet(i);
-      const step = rir === undefined ? 1 : rir >= bigReserve ? 2 : rir < targetRir ? 0 : 1;
+      const step = rir === undefined ? 1 : rir >= bigReserve ? 2 : rir < 1 ? 0 : 1;
       if (step === 2) more = true;
       if (step === 0) held = true;
       return Math.min(target.repMax, Math.max(target.repMin, r + step));
@@ -302,7 +304,7 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
   const { reps, more, held } = byReserve();
   const note = [
     more ? t('You had plenty in reserve on some sets, so they aim two reps higher.') : '',
-    held ? t('Sets close to failure keep the same reps.') : '',
+    held ? t('Sets taken to failure keep the same reps.') : '',
   ]
     .filter(Boolean)
     .join(' ');
