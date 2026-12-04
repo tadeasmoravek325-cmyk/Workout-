@@ -6,6 +6,7 @@ import { confirmDialog, undoToast, useNow } from '../components/ui';
 import { fmtClock } from '../lib/format';
 import { minutesLeft } from '../lib/calc';
 import { RestTimerBar } from '../components/RestTimer';
+import { DeloadChip } from '../components/DeloadChip';
 import { t, tn } from '../i18n';
 
 export default function ActiveWorkout() {
@@ -102,6 +103,15 @@ export default function ActiveWorkout() {
             w.name = v;
           });
         }}
+      />
+
+      <DeloadChip
+        on={!!active.deload}
+        onChange={(v) =>
+          mutate((w) => {
+            w.deload = v ? true : undefined;
+          })
+        }
       />
 
       <WorkoutEditor workout={active} mutate={mutate} live />

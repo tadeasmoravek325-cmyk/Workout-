@@ -8,6 +8,13 @@ export interface Session {
   sets: WorkoutSet[];
   /** Working sets done earlier in that workout on the same main muscles. Only known when the catalogue is passed. */
   priorSets?: number;
+  /** The workout was marked as a deload. */
+  deload?: boolean;
+}
+
+/** The session to build on: the latest one that was not a deload, or the latest of all when every session was. */
+export function lastSession(sessions: Session[]): Session | undefined {
+  return sessions.find((s) => !s.deload) ?? sessions[0];
 }
 
 /**
@@ -23,7 +30,7 @@ export function exerciseHistory(workouts: Workout[], exerciseId: string, exMap?:
       if (we.exerciseId !== exerciseId) return;
       const sets = we.sets.filter((s) => s.done);
       if (!sets.length) return;
-      const session: Session = { workoutId: w.id, workoutName: w.name, date: w.startedAt, sets };
+      const session: Session = { workoutId: w.id, workoutName: w.name, date: w.startedAt, sets, ...(w.deload ? { deload: true } : {}) };
       if (ex && exMap) session.priorSets = priorTargetSets(ex, w, index, exMap);
       out.push(session);
     });

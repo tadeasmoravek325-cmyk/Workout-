@@ -1,3 +1,4 @@
+import { DeloadChip } from '../components/DeloadChip';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store/store';
 import { WorkoutEditor } from '../components/WorkoutEditor';
@@ -37,6 +38,14 @@ export default function WorkoutEdit() {
               w.name = v;
             });
           }}
+        />
+        <DeloadChip
+          on={!!workout.deload}
+          onChange={(v) =>
+            mutate((w) => {
+              w.deload = v ? true : undefined;
+            })
+          }
         />
         <div className="grid-2">
           <div className="field">

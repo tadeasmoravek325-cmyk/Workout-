@@ -162,6 +162,8 @@ export interface Fatigue {
   position?: number;
   /** Training focus. Exercise order is only taken into account when strength is a goal. */
   focus?: Focus;
+  /** This workout is a planned deload. */
+  deload?: boolean;
 }
 
 const FATIGUE_RECENT = 14;
@@ -199,7 +201,13 @@ export function targetSets(ex: Exercise, workouts: Workout[], exMap: Map<string,
  */
 export function suggestNext(ex: Exercise, history: Session[], fatigue?: Fatigue, now = Date.now(), target?: ExerciseTarget): Suggestion | null {
   const tgt = target ?? targetFor(ex.id, undefined, 'both');
-  const s = baseSuggestion(ex, history, now, tgt, fatigue?.session);
+  // Deload sessions are light on purpose: suggestions build on the sessions before them.
+  const normal = history.filter((x) => !x.deload);
+  if (fatigue?.deload) {
+    const d = ex.type === 'duration' ? null : fromEngine(ex, normal, tgt, fatigue.session, undefined, true);
+    if (d) return d;
+  }
+  const s = baseSuggestion(ex, normal, now, tgt, fatigue?.session);
   if (!s || !fatigue || s.kind !== 'increase') return s;
   // A planned increase is turned into "repeat the weight at the top of the range" when the muscle is already loaded.
   const hold = (reason: string): Suggestion => ({
@@ -226,12 +234,12 @@ export function suggestNext(ex: Exercise, history: Session[], fatigue?: Fatigue,
   return s;
 }
 
-function fromEngine(ex: Exercise, history: Session[], target: ExerciseTarget, priorSets: number | undefined, top?: number): Suggestion | null {
-  const a = evaluateExercise(ex, history, target, { priorSets });
+function fromEngine(ex: Exercise, history: Session[], target: ExerciseTarget, priorSets: number | undefined, top?: number, deload?: boolean): Suggestion | null {
+  const a = evaluateExercise(ex, history, target, { priorSets, deload });
   if (a.state === 'insufficient') return null;
   const advice = { state: a.state, confidence: a.confidence, warnings: a.warnings, sessionsUsed: a.sessionsUsed, intensityHigh: a.intensityHigh, fatigue: a.fatigue };
   return {
-    kind: a.state === 'ready' ? 'increase' : a.state === 'reduce' ? 'deload' : 'repeat',
+    kind: a.state === 'ready' ? 'increase' : a.state === 'reduce' || a.state === 'deload' ? 'deload' : 'repeat',
     weight: a.weight,
     reps: a.reps,
     setReps: a.setReps,

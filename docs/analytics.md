@@ -79,6 +79,13 @@ Overlays that turn an increase into "repeat the weight at the top of the range" 
 
 **During the workout** (`core/progress/live.ts`) each finished working set is judged against the range (below, inside, top; reserve against the target; failure) and the exercise as a whole gets one sentence: a set below the minimum, a set to failure, top of the range on every set with the target reserve ("add weight next time"), or how many sets are left. Reps below the minimum are shown in red and reps at the top in the accent colour. Drop sets are not judged against the range (they are lighter on purpose) and do not count as a sign of too much intensity; they still count as working sets for volume and set counts. Nothing is written; the suggested reps for each set are placeholders you can apply.
 
+## Deload workouts
+A workout can be marked as a **Deload** (the chip under the title in a running workout and in the workout editor; a badge shows in the history). A deload is a planned light workout, so:
+- it is **left out of progress**: the trend (stagnation, decline), the progress panel and the best-set comparison skip deload sessions, so a lighter week never looks like a decline;
+- the **next normal workout builds on your last normal session**, not on the deload: the "Previous" column, the prefilled weights and the advice all use the latest non-deload session (the latest session of all when every session was a deload);
+- in the deload workout itself the coach suggests the last normal working weight **10 % lighter** (rounded to 2.5 kg) with the same reps, easy sets with 3 or more reps in reserve, and a set or two fewer is fine. The 10 % and the "easy" guidance are heuristics: the evidence for specific deload rules is weak.
+The workout still counts for the weekly goal, the streak, volume and set counts, because the training happened.
+
 ## Rep range suggestions (`core/progress/ranges.ts`)
 Settings → **Body goal** (cutting, maintaining, bulking) and **Training focus** (strength, muscle, both). **More → Coach → Rep ranges for your routines** lists every weighted exercise in your routines with a suggested range, sets and RIR; you tick the ones to apply and confirm. Ranges you set yourself are left alone unless you tick them. Nothing is applied automatically, and the number of sets follows your own routine.
 

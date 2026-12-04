@@ -5,6 +5,7 @@ import { useExerciseMap, useStore } from '../store/store';
 import { PROGRAMS, type Program } from '../data/programs';
 import { confirmDialog, Sheet, toast, undoToast } from '../components/ui';
 import { exerciseHistory } from '../lib/calc';
+import { lastSession } from '../core/history';
 import { relativeDay } from '../lib/format';
 import { t, tn } from '../i18n';
 import { uid } from '../lib/calc';
@@ -146,7 +147,7 @@ export default function Train() {
           {preview.notes && <p className="muted">{preview.notes}</p>}
           <div className="list">
             {preview.exercises.map((e) => {
-              const last = exerciseHistory(workouts, e.exerciseId)[0];
+              const last = lastSession(exerciseHistory(workouts, e.exerciseId));
               return (
                 <div key={e.id} className="list-item">
                   <div className="grow">

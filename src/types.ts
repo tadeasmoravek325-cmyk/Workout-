@@ -95,6 +95,8 @@ export interface Workout {
   exercises: WorkoutExercise[];
   notes?: string;
   routineId?: string;
+  /** A planned light workout. It is left out of progress verdicts and of what the next workout builds on. */
+  deload?: boolean;
 }
 
 export interface RoutineSet {

@@ -14,7 +14,7 @@ import { t } from '../../i18n';
  * RPE field (RIR = 10 − RPE). When it was not logged the engine does not guess it and lowers its confidence.
  */
 
-export type ProgressState = 'ready' | 'building' | 'hold' | 'reduce' | 'stagnation' | 'decline' | 'insufficient';
+export type ProgressState = 'ready' | 'building' | 'hold' | 'reduce' | 'deload' | 'stagnation' | 'decline' | 'insufficient';
 export type Confidence = 'low' | 'medium' | 'high';
 
 export interface ProgressAdvice {
@@ -106,7 +106,9 @@ const fmtBest = (b: BestSet) => (b.weight > 0 ? `${b.weight} kg × ${b.reps}` : 
  * `ctx.priorSets` is the work already done today on the same muscles: sessions are compared with sessions done in the
  * same position (first work for the muscle, or after other work for it) when there are enough of them.
  */
-export function evaluateExercise(ex: Exercise, sessions: Session[], target: ExerciseTarget, ctx: { priorSets?: number } = {}): ProgressAdvice {
+export function evaluateExercise(ex: Exercise, allSessions: Session[], target: ExerciseTarget, ctx: { priorSets?: number; deload?: boolean } = {}): ProgressAdvice {
+  // Deload sessions are light on purpose: advice builds on the sessions before them.
+  const sessions = allSessions.filter((s) => !s.deload);
   const base: ProgressAdvice = { state: 'insufficient', confidence: 'low', reasons: [], warnings: [], sessionsUsed: 0 };
   if (!REP_TYPES.includes(ex.type)) return { ...base, reasons: [t('Progression advice covers exercises counted in reps.')] };
   // Bodyweight lifts can have no added weight; assisted lifts progress by needing less help.
@@ -172,6 +174,18 @@ export function evaluateExercise(ex: Exercise, sessions: Session[], target: Exer
   const topReached = last.reps.length >= target.sets && last.reps.every((r) => r >= target.repMax);
   const weakest = Math.min(...last.reps);
   const minRir = hasRir ? Math.min(...last.rirs) : undefined;
+
+  // Today is a planned deload: lighter and easy, built on the last normal session.
+  if (ctx.deload) {
+    const lighter = !repsOnly && !assisted && last.weight > 0 ? Math.round((last.weight * 0.9) / 2.5) * 2.5 : last.weight;
+    const reps = keep();
+    return answer('deload', lighter, reps, [
+      repsOnly || assisted || last.weight <= 0
+        ? t('Deload: keep every set easy, with 3 or more reps in reserve. Doing a set or two fewer is fine.')
+        : t('Deload: {w} kg for {reps}. Keep every set easy, with 3 or more reps in reserve. Doing a set or two fewer is fine.', { w: lighter, reps: asText(reps) }),
+      t('Your next normal workout builds on your last normal session, not on this one.'),
+    ]);
+  }
 
   // Situation C (part): the best set got worse in three sessions in a row.
   if (trend.state === 'decline' && trend.recentBest && trend.baselineBest) {

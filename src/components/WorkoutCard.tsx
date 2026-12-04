@@ -76,7 +76,9 @@ export function WorkoutCard({ w, prCount }: { w: Workout; prCount?: number }) {
           <span className="mo">{month}</span>
         </div>
         <div className="wcard-title">
-          <h3 className="ellipsis">{w.name}</h3>
+          <h3 className="ellipsis">
+            {w.name} {w.deload && <span className="badge">{t('Deload')}</span>}
+          </h3>
           <div className="small muted ellipsis">
             {recent ? `${relativeDay(w.startedAt)} · ` : ''}
             {time} · {tn(w.exercises.length, '{n} exercise', '{n} exercises')}

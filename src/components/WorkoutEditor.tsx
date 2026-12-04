@@ -31,6 +31,7 @@ import { defaultFocus } from '../core/progress/engine';
 import { targetForExercise } from '../core/progress/ranges';
 import { repStatus, reviewSets } from '../core/progress/live';
 import { currentExerciseId } from '../core/current';
+import { lastSession } from '../core/history';
 import { t, tn } from '../i18n';
 
 type Mutate = (fn: (w: Workout) => void) => void;
@@ -134,7 +135,7 @@ export function WorkoutEditor({
   const addExercises = (ids: string[]) =>
     mutate((w) => {
       for (const id of ids) {
-        const prev = exerciseHistory(history, id)[0];
+        const prev = lastSession(exerciseHistory(history, id));
         const ex = exMap.get(id);
         const we = newWorkoutExercise(id, prev ? Math.max(1, prev.sets.filter(isWorkingSet).length) : 3);
         we.sets = prefillSets(we.sets, prev);
@@ -274,7 +275,7 @@ function ExerciseCard({
 
   const exMap = useExerciseMap();
   const sessions: Session[] = useMemo(() => exerciseHistory(history, ex.id, exMap), [history, ex.id, exMap]);
-  const prev = sessions[0];
+  const prev = lastSession(sessions);
   const records = useMemo(() => computeRecords(sessions), [sessions]);
   // Hard sets already done on this exercise's muscles: in the last 3 days, and earlier in this workout.
   const recentSets = useMemo(
@@ -284,8 +285,8 @@ function ExerciseCard({
   const sessionSets = targetSets(ex, [workout], exMap, -Infinity, we.id);
   const position = workout.exercises.findIndex((x) => x.id === we.id);
   const suggestion: Suggestion | null = useMemo(
-    () => (live && settings.smartCoach ? suggestNext(ex, sessions, { recent: recentSets, session: sessionSets, position, focus: defaultFocus(settings) }, Date.now(), targetForExercise(ex, settings)) : null),
-    [live, settings.smartCoach, settings.exerciseTargets, settings.trainingFocus, settings.goal, settings.phase, ex, sessions, recentSets, sessionSets, position],
+    () => (live && settings.smartCoach ? suggestNext(ex, sessions, { recent: recentSets, session: sessionSets, position, focus: defaultFocus(settings), deload: workout.deload }, Date.now(), targetForExercise(ex, settings)) : null),
+    [live, settings.smartCoach, settings.exerciseTargets, settings.trainingFocus, settings.goal, settings.phase, workout.deload, ex, sessions, recentSets, sessionSets, position],
   );
 
   const unit = settings.unit;
@@ -397,7 +398,7 @@ function ExerciseCard({
 
   const replaceWith = (alt: Exercise) => {
     // Start the new exercise from its own last session instead of the old one's weights.
-    const last = exerciseHistory(history, alt.id)[0];
+    const last = lastSession(exerciseHistory(history, alt.id));
     upd((x) => {
       x.exerciseId = alt.id;
       for (const s of x.sets) if (!s.done) delete s.weight;

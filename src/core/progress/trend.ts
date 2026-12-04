@@ -83,6 +83,8 @@ export interface Trend {
 export function trendPoints(sessions: Session[], repMin = 1, opts: { zeroWeight?: boolean } = {}): TrendPoint[] {
   const out: TrendPoint[] = [];
   for (const s of sessions) {
+    // A deload is light on purpose: it says nothing about progress.
+    if (s.deload) continue;
     const work = s.sets.filter((x) => isLoggedWorkingSet(x) && (x.reps ?? 0) > 0 && ((x.weight ?? 0) > 0 || opts.zeroWeight));
     if (!work.length) continue;
     const inRange = work.filter((x) => (x.reps ?? 0) >= repMin);

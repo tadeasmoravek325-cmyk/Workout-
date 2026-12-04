@@ -173,7 +173,9 @@ export default function WorkoutDetail() {
         </div>
       )}
 
-      <h1>{w.name}</h1>
+      <h1>
+        {w.name} {w.deload && <span className="badge">{t('Deload')}</span>}
+      </h1>
       <div className="muted small">{fmtDateTime(w.startedAt)}</div>
 
       <div className="grid-3 mt">
