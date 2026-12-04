@@ -7,7 +7,6 @@ export function DeloadChip({ on, onChange }: { on: boolean; onChange: (v: boolea
       <button className={`chip ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on}>
         {t('Deload')}
       </button>
-      {on && <span className="tiny muted" style={{ marginLeft: 8 }}>{t('Left out of progress.')}</span>}
     </div>
   );
 }
