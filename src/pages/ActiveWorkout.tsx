@@ -94,25 +94,27 @@ export default function ActiveWorkout() {
         {top && <RestTimerBar inline />}
       </div>
 
-      <input
-        className="wk-title"
-        value={active.name}
-        onChange={(e) => {
-          const v = e.target.value;
-          mutate((w) => {
-            w.name = v;
-          });
-        }}
-      />
-
-      <DeloadChip
-        on={!!active.deload}
-        onChange={(v) =>
-          mutate((w) => {
-            w.deload = v ? true : undefined;
-          })
-        }
-      />
+      <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+        <input
+          className="wk-title"
+          value={active.name}
+          onChange={(e) => {
+            const v = e.target.value;
+            mutate((w) => {
+              w.name = v;
+            });
+          }}
+          style={{ flex: 1, minWidth: 0, width: 'auto' }}
+        />
+        <DeloadChip
+          on={!!active.deload}
+          onChange={(v) =>
+            mutate((w) => {
+              w.deload = v ? true : undefined;
+            })
+          }
+        />
+      </div>
 
       <WorkoutEditor workout={active} mutate={mutate} live />
 

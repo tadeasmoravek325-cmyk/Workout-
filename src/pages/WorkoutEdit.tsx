@@ -29,24 +29,27 @@ export default function WorkoutEdit() {
         </button>
       </div>
       <div className="stack">
-        <input
-          className="wk-title"
-          value={workout.name}
-          onChange={(e) => {
-            const v = e.target.value;
-            mutate((w) => {
-              w.name = v;
-            });
-          }}
-        />
-        <DeloadChip
-          on={!!workout.deload}
-          onChange={(v) =>
-            mutate((w) => {
-              w.deload = v ? true : undefined;
-            })
-          }
-        />
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <input
+            className="wk-title"
+            value={workout.name}
+            onChange={(e) => {
+              const v = e.target.value;
+              mutate((w) => {
+                w.name = v;
+              });
+            }}
+            style={{ flex: 1, minWidth: 0, width: 'auto' }}
+          />
+          <DeloadChip
+            on={!!workout.deload}
+            onChange={(v) =>
+              mutate((w) => {
+                w.deload = v ? true : undefined;
+              })
+            }
+          />
+        </div>
         <div className="grid-2">
           <div className="field">
             <label>{t('Start time')}</label>
