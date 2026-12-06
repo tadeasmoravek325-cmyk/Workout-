@@ -219,8 +219,8 @@ export interface Settings {
   background?: 'none' | 'topo';
   /** Show the effort column (RIR or RPE) next to each set. */
   showRpe: boolean;
-  /** Exercises whose coach advice card is collapsed. */
-  hiddenCoach?: string[];
+  /** The coach advice cards are collapsed on every exercise. */
+  hideCoach?: boolean;
   /** How effort is entered and shown. Stored as RPE either way: RPE = 10 − RIR. Default: RIR. */
   effortScale?: 'rir' | 'rpe';
   smartCoach: boolean;

@@ -272,11 +272,9 @@ function ExerciseCard({
   const pinned = useStore((s) => s.exerciseNotes?.[ex.id]);
   const setExerciseNote = useStore((s) => s.setExerciseNote);
   const updateSettings = useStore((s) => s.updateSettings);
-  const hiddenCoach = !!settings.hiddenCoach?.includes(ex.id);
-  const setCoachHidden = (hide: boolean) => {
-    const rest = (settings.hiddenCoach ?? []).filter((id) => id !== ex.id);
-    updateSettings({ hiddenCoach: hide ? [...rest, ex.id] : rest });
-  };
+  // One switch for every exercise: show or hide the coach advice everywhere.
+  const hiddenCoach = !!settings.hideCoach;
+  const setCoachHidden = (hide: boolean) => updateSettings({ hideCoach: hide });
   const [pinDraft, setPinDraft] = useState('');
 
   const exMap = useExerciseMap();
