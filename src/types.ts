@@ -205,6 +205,8 @@ export interface Settings {
   defaultRestSec: number;
   autoStartRest: boolean;
   sound: boolean;
+  /** How loud the rest-over bell is. Default: loud. */
+  bellVolume?: 'normal' | 'loud' | 'max';
   vibrate: boolean;
   weeklyGoal: number;
   /** [weekStart, goal] pairs, ascending. Keeps past weeks judged by the goal they had. */

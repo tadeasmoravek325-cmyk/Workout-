@@ -55,6 +55,7 @@ Suggestions are advice only. Nothing writes to a workout or routine until the us
 - **Reference snapshot** (local): put a backup file at `private/backup.json` and run `REF_WRITE=1 npx vitest run reference`. It writes `private/reference-before.json` with counts, volumes, records, set counts per muscle, trend states and suggestions. Later runs of `npx vitest run reference` compare against it. Any intended change in results shows up as a diff to review.
 
 ## Known gaps
+- The rest-over bell (`lib/bell.ts`) is synthesised into a WAV and played through an audio element (it plays with the silent switch on and through headphones) with the audio session set to `transient` where the browser supports it, so it plays over music. It is started from a timer in the page, so it cannot ring while the app is suspended in the background or the screen is locked; keeping the screen awake (the app requests a wake lock during a workout) is what makes it work. The volume is a setting (normal, loud, max); the phone's own volume still applies.
 - iOS PWA limits: no native haptics and no reliable background timers. `navigator.vibrate` does nothing on iPhone; the app uses a small switch-input trick for a tick and notifications while hidden.
 - Texts are English only; there is no Czech dictionary (about 720 strings would need translating).
 - `uid()` and `suggestNext`/`muscleRecovery`/`weekStreak`/`workoutDurationMs` default their clock to `Date.now()` but all take it as a parameter, so tests can fix it.

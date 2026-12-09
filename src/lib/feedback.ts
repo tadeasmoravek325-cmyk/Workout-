@@ -1,3 +1,4 @@
+import { primeBell } from './bell';
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
@@ -15,6 +16,7 @@ function audio(): AudioContext | null {
 /** Call from a user gesture so iOS allows sound later. */
 export function unlockAudio() {
   audio();
+  primeBell();
 }
 
 export function beep(times = 3) {

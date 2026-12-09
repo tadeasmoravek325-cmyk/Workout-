@@ -3,6 +3,7 @@ import { Timer } from 'lucide-react';
 import { useStore } from '../store/store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { beep, notify, vibrate } from '../lib/feedback';
+import { ringBell } from '../lib/bell';
 import { fmtClock } from '../lib/format';
 import { useNow } from './ui';
 import { t } from '../i18n';
@@ -29,7 +30,7 @@ export function RestTimerBar({ aboveNav, inline = false }: { aboveNav?: boolean;
     fired.current = rest.endsAt;
     // Only alert if we finished recently (not when reopening the app much later).
     if (now - rest.endsAt < 5000) {
-      if (settings.sound) beep();
+      if (settings.sound) void ringBell(settings.bellVolume ?? 'loud').then((ok) => !ok && beep());
       if (settings.vibrate) vibrate();
       if (document.hidden) void notify(t('Rest is over'), t('Time for your next set.'));
     }

@@ -10,6 +10,7 @@ import { saveBackupFile, saveCsvFile } from '../lib/backup';
 import { ask, confirmDialog, Segmented, Sheet, Switch, toast, BackLabel } from '../components/ui';
 import type { Equipment, Experience, Goal, Sex } from '../types';
 import { EQUIPMENT_LABELS } from '../data/exercises';
+import { ringBell } from '../lib/bell';
 import { defaultFocus } from '../core/progress/engine';
 import type { Focus, Phase } from '../types';
 import { t, tn } from '../i18n';
@@ -206,6 +207,18 @@ export default function SettingsPage() {
         <Row title={t('Sound when rest ends')}>
           <Switch on={settings.sound} onChange={(sound) => update({ sound })} />
         </Row>
+        {settings.sound && (
+          <Row title={t('Bell volume')} desc={t('Plays over music and through headphones. Your phone volume still applies.')}>
+            <select style={{ width: 100 }} value={settings.bellVolume ?? 'loud'} onChange={(e) => update({ bellVolume: e.target.value as 'normal' | 'loud' | 'max' })}>
+              <option value="normal">{t('Normal')}</option>
+              <option value="loud">{t('Loud')}</option>
+              <option value="max">{t('Max')}</option>
+            </select>
+            <button className="btn sm soft" style={{ marginLeft: 8 }} onClick={() => void ringBell(settings.bellVolume ?? 'loud')}>
+              {t('Test')}
+            </button>
+          </Row>
+        )}
         <Row title={t('Vibrate when rest ends')}>
           <Switch on={settings.vibrate} onChange={(vibrate) => update({ vibrate })} />
         </Row>

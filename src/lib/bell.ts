@@ -1,0 +1,122 @@
+/**
+ * The rest-over bell. A bell is synthesised once into a WAV file and played through an audio element, not through Web
+ * Audio: on iOS an audio element keeps playing with the silent switch on and through headphones, and the audio session
+ * type "transient" asks the system to play it on top of whatever else is playing (music, a podcast) and duck that.
+ * Everything is feature-checked and falls back to the plain beep.
+ */
+
+export type BellVolume = 'normal' | 'loud' | 'max';
+export const BELL_LEVEL: Record<BellVolume, number> = { normal: 0.55, loud: 0.8, max: 1 };
+
+const RATE = 22050;
+
+/** Bell partials: frequency ratio, loudness, decay time in seconds. Inharmonic ratios are what makes it ring like a bell. */
+const PARTIALS: [number, number, number][] = [
+  [1, 1, 2.4],
+  [2.0, 0.55, 1.9],
+  [2.76, 0.7, 1.5],
+  [5.4, 0.4, 1.0],
+  [8.93, 0.25, 0.6],
+];
+
+/** PCM samples (-1..1) of two bell strikes. Pushed hard into a soft clip so it is loud without distorting harshly. */
+export function bellSamples(fundamental = 1046.5): Float32Array {
+  const dur = 2.6;
+  const out = new Float32Array(Math.floor(RATE * dur));
+  for (const start of [0, 0.5]) {
+    const first = Math.floor(start * RATE);
+    for (let i = first; i < out.length; i++) {
+      const t = (i - first) / RATE;
+      let v = 0;
+      for (const [ratio, amp, decay] of PARTIALS) v += amp * Math.exp(-t / (decay / 3)) * Math.sin(2 * Math.PI * fundamental * ratio * t);
+      // A short attack avoids a click.
+      out[i] += v * Math.min(1, t / 0.004) * (start === 0 ? 1 : 0.8);
+    }
+  }
+  let peak = 0;
+  for (const s of out) peak = Math.max(peak, Math.abs(s));
+  // Soft clip: raises the average loudness well above a plain peak-normalised bell.
+  const drive = 3 / (peak || 1);
+  for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * drive) * 0.98;
+  return out;
+}
+
+/** Mono 16-bit WAV bytes. */
+export function wavBytes(samples: Float32Array, rate = RATE): Uint8Array {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF');
+  v.setUint32(4, 36 + samples.length * 2, true);
+  str(8, 'WAVE');
+  str(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  str(36, 'data');
+  v.setUint32(40, samples.length * 2, true);
+  samples.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  return new Uint8Array(buf);
+}
+
+let audio: HTMLAudioElement | null = null;
+
+function element(): HTMLAudioElement | null {
+  if (typeof Audio === 'undefined') return null;
+  if (!audio) {
+    const url = URL.createObjectURL(new Blob([wavBytes(bellSamples())], { type: 'audio/wav' }));
+    audio = new Audio(url);
+    audio.preload = 'auto';
+  }
+  return audio;
+}
+
+type SessionLike = { type: string };
+const session = (): SessionLike | null => {
+  const s = (navigator as unknown as { audioSession?: SessionLike }).audioSession;
+  return s ?? null;
+};
+
+/** Call from a tap: iOS only lets an audio element play later, from a timer, once it has been started by the user. */
+export function primeBell() {
+  const a = element();
+  if (!a || a.dataset.primed) return;
+  a.dataset.primed = '1';
+  a.muted = true;
+  void a
+    .play()
+    .then(() => {
+      a.pause();
+      a.currentTime = 0;
+      a.muted = false;
+    })
+    .catch(() => {
+      delete a.dataset.primed;
+      a.muted = false;
+    });
+}
+
+/** Rings the bell. Resolves true when it played, false when the caller should fall back to a beep. */
+export async function ringBell(volume: BellVolume): Promise<boolean> {
+  const a = element();
+  if (!a) return false;
+  try {
+    const s = session();
+    if (s) s.type = 'transient';
+    a.muted = false;
+    a.volume = BELL_LEVEL[volume];
+    a.currentTime = 0;
+    a.onended = () => {
+      if (s) s.type = 'auto';
+    };
+    await a.play();
+    a.dataset.primed = '1'; // a tap started it, so a timer may start it later
+    return true;
+  } catch {
+    return false;
+  }
+}
