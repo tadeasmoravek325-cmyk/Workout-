@@ -1,7 +1,7 @@
 /**
  * The rest-over bell. A bell is synthesised once into a WAV file and played through an audio element, not through Web
  * Audio: on iOS an audio element keeps playing with the silent switch on and through headphones, and the audio session
- * type "transient" asks the system to play it on top of whatever else is playing (music, a podcast) and duck that.
+ * type "ambient" mixes it with whatever else is playing (music, a podcast) without pausing that.
  * Everything is feature-checked and falls back to the plain beep.
  */
 
@@ -85,11 +85,18 @@ const session = (): SessionLike | null => {
   return s ?? null;
 };
 
+/** "ambient" mixes with music and podcasts instead of pausing them (the silent switch still mutes it). */
+function mixWithMusic() {
+  const s = session();
+  if (s && s.type !== 'ambient') s.type = 'ambient';
+}
+
 /**
  * Call from a tap: iOS only lets an audio element play later, from a timer, once the user has started it. Starts a silent
  * clip (never the bell, so nothing can be heard when a set is ticked) and then switches the element to the bell.
  */
 export function primeBell() {
+  mixWithMusic();
   const a = element();
   // Unlock again on every tap (iOS can drop the unlock), but never cut a bell that is ringing.
   if (!a || !a.paused) return;
@@ -113,17 +120,13 @@ export async function ringBell(volume: BellVolume): Promise<boolean> {
   const a = element();
   if (!a) return false;
   try {
-    const s = session();
-    if (s) s.type = 'transient';
+    mixWithMusic();
     a.volume = BELL_LEVEL[volume];
     if (bellUrl && !a.src.endsWith(bellUrl.slice(bellUrl.lastIndexOf('/')))) {
       a.src = bellUrl;
       a.load();
     }
     a.currentTime = 0;
-    a.onended = () => {
-      if (s) s.type = 'auto';
-    };
     await a.play();
     return true;
   } catch {
