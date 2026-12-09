@@ -64,12 +64,16 @@ export function wavBytes(samples: Float32Array, rate = RATE): Uint8Array {
 }
 
 let audio: HTMLAudioElement | null = null;
+let bellUrl: string | null = null;
+
+/** A tenth of a second of silence, used to unlock the audio element without making any sound. */
+const silentUrl = () => URL.createObjectURL(new Blob([wavBytes(new Float32Array(2205))], { type: 'audio/wav' }));
 
 function element(): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
   if (!audio) {
-    const url = URL.createObjectURL(new Blob([wavBytes(bellSamples())], { type: 'audio/wav' }));
-    audio = new Audio(url);
+    bellUrl = URL.createObjectURL(new Blob([wavBytes(bellSamples())], { type: 'audio/wav' }));
+    audio = new Audio(bellUrl);
     audio.preload = 'auto';
   }
   return audio;
@@ -81,22 +85,27 @@ const session = (): SessionLike | null => {
   return s ?? null;
 };
 
-/** Call from a tap: iOS only lets an audio element play later, from a timer, once it has been started by the user. */
+/**
+ * Call from a tap: iOS only lets an audio element play later, from a timer, once the user has started it. Starts a silent
+ * clip (never the bell, so nothing can be heard when a set is ticked) and then switches the element to the bell.
+ */
 export function primeBell() {
   const a = element();
   if (!a || a.dataset.primed) return;
   a.dataset.primed = '1';
-  a.muted = true;
+  const silent = silentUrl();
+  a.src = silent;
   void a
     .play()
     .then(() => {
       a.pause();
-      a.currentTime = 0;
-      a.muted = false;
+      a.src = bellUrl ?? '';
+      a.load();
+      URL.revokeObjectURL(silent);
     })
     .catch(() => {
       delete a.dataset.primed;
-      a.muted = false;
+      a.src = bellUrl ?? '';
     });
 }
 
@@ -107,7 +116,6 @@ export async function ringBell(volume: BellVolume): Promise<boolean> {
   try {
     const s = session();
     if (s) s.type = 'transient';
-    a.muted = false;
     a.volume = BELL_LEVEL[volume];
     a.currentTime = 0;
     a.onended = () => {
