@@ -6,7 +6,7 @@
  */
 
 export type BellVolume = 'normal' | 'loud' | 'max';
-export const BELL_LEVEL: Record<BellVolume, number> = { normal: 0.55, loud: 0.8, max: 1 };
+export const BELL_LEVEL: Record<BellVolume, number> = { normal: 0.2, loud: 0.35, max: 0.6 };
 
 const RATE = 22050;
 
@@ -36,8 +36,8 @@ export function bellSamples(fundamental = 1046.5): Float32Array {
   let peak = 0;
   for (const s of out) peak = Math.max(peak, Math.abs(s));
   // Soft clip: raises the average loudness well above a plain peak-normalised bell.
-  const drive = 3 / (peak || 1);
-  for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * drive) * 0.98;
+  const drive = 1.5 / (peak || 1);
+  for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * drive) * 0.9;
   return out;
 }
 
@@ -91,8 +91,8 @@ const session = (): SessionLike | null => {
  */
 export function primeBell() {
   const a = element();
-  if (!a || a.dataset.primed) return;
-  a.dataset.primed = '1';
+  // Unlock again on every tap (iOS can drop the unlock), but never cut a bell that is ringing.
+  if (!a || !a.paused) return;
   const silent = silentUrl();
   a.src = silent;
   void a
@@ -104,7 +104,6 @@ export function primeBell() {
       URL.revokeObjectURL(silent);
     })
     .catch(() => {
-      delete a.dataset.primed;
       a.src = bellUrl ?? '';
     });
 }
@@ -117,14 +116,24 @@ export async function ringBell(volume: BellVolume): Promise<boolean> {
     const s = session();
     if (s) s.type = 'transient';
     a.volume = BELL_LEVEL[volume];
+    if (bellUrl && !a.src.endsWith(bellUrl.slice(bellUrl.lastIndexOf('/')))) {
+      a.src = bellUrl;
+      a.load();
+    }
     a.currentTime = 0;
     a.onended = () => {
       if (s) s.type = 'auto';
     };
     await a.play();
-    a.dataset.primed = '1'; // a tap started it, so a timer may start it later
     return true;
   } catch {
-    return false;
+    try {
+      // One retry from a freshly loaded element covers a stale or interrupted one.
+      a.load();
+      await a.play();
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
