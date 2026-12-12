@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Pencil, RefreshCw, Repeat2, Save, Share2, Trash2 } from 'lucide-react';
+import { Pencil, RefreshCw, Repeat2, Save, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useExerciseMap, useStore } from '../store/store';
 import {
@@ -20,6 +20,7 @@ import type { Muscle } from '../types';
 import { ask, confirmDialog, toast, undoToast, BackLabel } from '../components/ui';
 import type { Routine } from '../types';
 import { hasChanges, routineChanges } from '../lib/routineDiff';
+import { aiSummary } from '../lib/aiSummary';
 import { t, tn } from '../i18n';
 
 const PR_LABEL: Record<PrHit['kind'], string> = {
@@ -142,6 +143,21 @@ export default function WorkoutDetail() {
       }
     } catch {
       /* cancelled */
+    }
+  };
+
+  const copyForAi = async () => {
+    const text = aiSummary(w, older, exMap, settings);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t('Copied to clipboard'));
+    } catch {
+      // No clipboard access: let the share sheet hand the text over instead.
+      try {
+        await navigator.share?.({ text });
+      } catch {
+        /* cancelled */
+      }
     }
   };
 
@@ -306,7 +322,11 @@ export default function WorkoutDetail() {
         })}
       </div>
 
-      <div className="grid-3 section">
+      <button className="btn soft block section" onClick={copyForAi}>
+        <Sparkles size={16} /> {t('Copy for AI')}
+      </button>
+
+      <div className="grid-3 mt">
         <button className="btn sm" onClick={repeat}>
           <Repeat2 size={16} /> {t('Repeat')}
         </button>
