@@ -1933,11 +1933,11 @@ a.list-item:active,
   background: #d92c22;
 }
 
-/* In-app number pad (see Keypad.tsx) */
+/* In-app number pad (see Keypad.tsx). It sits at the end of the page and sticks to the bottom (like the rest countdown),
+   not position: fixed: on iOS a fixed element slides away from the bottom whenever Safari scrolls the page to a focused
+   field or the address bar moves. */
 .keypad {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
   z-index: 130;
   max-width: 520px;
@@ -2022,7 +2022,9 @@ a.list-item:active,
 }
 
 .has-keypad .page {
-  padding-bottom: calc(var(--keypad-h, 300px) + 120px);
+  /* The pad is part of the page now, so only a little room is needed; min-height puts it at the bottom of a short page. */
+  min-height: 100dvh;
+  padding-bottom: 24px;
 }
 
 .has-keypad .nav,
