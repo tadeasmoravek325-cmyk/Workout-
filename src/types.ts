@@ -70,6 +70,8 @@ export interface WorkoutSet {
   /** Always stored in km. */
   distance?: number;
   rpe?: number;
+  /** Weight before Deload lowered it, so that switching Deload off can put it back. */
+  normalWeight?: number;
   done: boolean;
   /** When the set was ticked off (ms). Lets the app measure today's real pace. Older sets have none. */
   completedAt?: number;

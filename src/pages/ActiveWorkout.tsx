@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useStore } from '../store/store';
+import { useExerciseMap, useStore } from '../store/store';
+import { applyDeload, undoDeload } from '../core/progress/deload';
 import { WorkoutEditor } from '../components/WorkoutEditor';
 import { confirmDialog, undoToast, useNow } from '../components/ui';
 import { fmtClock } from '../lib/format';
@@ -19,6 +20,7 @@ export default function ActiveWorkout() {
   const [confirming, setConfirming] = useState(false);
   const top = useStore((s) => s.settings.restPosition) === 'top';
   const history = useStore((s) => s.workouts);
+  const exMap = useExerciseMap();
 
   // Keep the screen on during a workout: a sleeping phone pauses the rest timer and its alert.
   useEffect(() => {
@@ -111,6 +113,8 @@ export default function ActiveWorkout() {
           onChange={(v) =>
             mutate((w) => {
               w.deload = v ? true : undefined;
+              if (v) applyDeload(w, exMap);
+              else undoDeload(w);
             })
           }
         />

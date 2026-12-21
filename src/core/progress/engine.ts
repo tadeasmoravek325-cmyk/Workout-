@@ -1,4 +1,5 @@
 import type { Exercise, ExerciseTarget, Focus } from '../../types';
+import { deloadWeight } from './deload';
 import { weightIncrement } from './increment';
 import { analyzeTrend, slotOf, TREND, trendPoints, type BestSet } from './trend';
 import { isLoggedWorkingSet } from '../metrics';
@@ -197,7 +198,7 @@ export function evaluateExercise(ex: Exercise, allSessions: Session[], target: E
 
   // Today is a planned deload: lighter and easy, built on the last normal session.
   if (ctx.deload) {
-    const lighter = !repsOnly && !assisted && last.weight > 0 ? Math.round((last.weight * 0.9) / 2.5) * 2.5 : last.weight;
+    const lighter = !repsOnly && !assisted && last.weight > 0 ? deloadWeight(last.weight) : last.weight;
     const reps = keep();
     return answer('deload', lighter, reps, [
       repsOnly || assisted || last.weight <= 0
