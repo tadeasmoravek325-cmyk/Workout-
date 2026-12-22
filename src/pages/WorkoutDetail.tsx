@@ -71,7 +71,8 @@ export default function WorkoutDetail() {
   // Right after finishing: offer to bring the routine in line with what was actually done.
   const asked = useRef(false);
   useEffect(() => {
-    if (!isSummary || asked.current || !w) return;
+    // A deload is lighter on purpose, so it never proposes changing the routine.
+    if (!isSummary || asked.current || !w || w.deload) return;
     const r = routines.find((x) => x.id === w.routineId);
     if (!r) return;
     const c = routineChanges(r, w);
@@ -248,7 +249,7 @@ export default function WorkoutDetail() {
         </div>
       )}
 
-      {isSummary && (
+      {isSummary && !w.deload && (
         <div className="section stack">
           {routine ? (
             <button
