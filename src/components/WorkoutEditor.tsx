@@ -731,7 +731,8 @@ function ExerciseCard({
               ex.type === 'weight_reps' &&
               isWeightRecord(records, s);
             const perf = (() => {
-              if (!s.done || !prevSame || isPr) return 0;
+              // A deload is lighter on purpose, so an arrow against the last session says nothing (a record still shows).
+              if (!s.done || !prevSame || isPr || workout.deload) return 0;
               const a = setScore(ex.type, s);
               const b = setScore(ex.type, prevSame);
               return a > b + 1e-6 ? 1 : a < b - 1e-6 ? -1 : 0;
