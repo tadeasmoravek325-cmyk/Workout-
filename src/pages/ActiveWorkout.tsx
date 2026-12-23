@@ -10,16 +10,39 @@ import { RestTimerBar } from '../components/RestTimer';
 import { DeloadChip } from '../components/DeloadChip';
 import { t, tn } from '../i18n';
 
+/**
+ * The running time and the time left. It ticks every second in its own component: when the whole page did, the workout
+ * (every exercise and set) was redrawn once a second, which made scrolling stutter on a phone.
+ */
+function WorkoutClock() {
+  const active = useStore((s) => s.active);
+  const history = useStore((s) => s.workouts);
+  const now = useNow(1000);
+  if (!active) return null;
+  const done = active.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
+  const total = active.exercises.reduce((n, e) => n + e.sets.length, 0);
+  const m = minutesLeft(active, history, now);
+  return (
+    <div className="center">
+      <div className="bold" style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17 }}>
+        {fmtClock((now - active.startedAt) / 1000)}
+      </div>
+      <div className="tiny muted">
+        {t('{done}/{total} sets', { done, total })}
+        {m ? ` · ${t('~{n} min left', { n: m })}` : ''}
+      </div>
+    </div>
+  );
+}
+
 export default function ActiveWorkout() {
   const active = useStore((s) => s.active);
   const mutate = useStore((s) => s.mutateActive);
   const finish = useStore((s) => s.finishWorkout);
   const discard = useStore((s) => s.discardWorkout);
   const navigate = useNavigate();
-  const now = useNow(1000);
   const [confirming, setConfirming] = useState(false);
   const top = useStore((s) => s.settings.restPosition) === 'top';
-  const history = useStore((s) => s.workouts);
   const exMap = useExerciseMap();
 
   // Keep the screen on during a workout: a sleeping phone pauses the rest timer and its alert.
@@ -74,18 +97,7 @@ export default function ActiveWorkout() {
           <button className="btn ghost" onClick={() => navigate(-1)} aria-label={t('Minimize')}>
             ⌄
           </button>
-          <div className="center">
-            <div className="bold" style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17 }}>
-              {fmtClock((now - active.startedAt) / 1000)}
-            </div>
-            <div className="tiny muted">
-              {t('{done}/{total} sets', { done, total })}
-              {(() => {
-                const m = minutesLeft(active, history, now);
-                return m ? ` · ${t('~{n} min left', { n: m })}` : '';
-              })()}
-            </div>
-          </div>
+          <WorkoutClock />
           <button className="btn ok sm" onClick={() => setConfirming(true)}>
             {t('Finish')}
           </button>
